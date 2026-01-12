@@ -16,7 +16,6 @@ struct publicValuesLtv {
 }
 
 contract DummyUpgrade is Initializable, UUPSUpgradeable, OwnableUpgradeable {
-    
     /// @notice The address of the SP1 verifier contract.
     /// @dev This can either be a specific SP1Verifier for a specific version, or the
     ///      SP1VerifierGateway which can be used to verify proofs for any version of SP1.
@@ -28,8 +27,6 @@ contract DummyUpgrade is Initializable, UUPSUpgradeable, OwnableUpgradeable {
     /// @notice The verification key
     bytes32 public icrProgramVKey;
     bytes32 public ltvProgramVKey;
-
-    
 
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
@@ -58,19 +55,9 @@ contract DummyUpgrade is Initializable, UUPSUpgradeable, OwnableUpgradeable {
     /// @notice The entrypoint for verifying the proof of a ICR.
     /// @param _proofBytes The encoded proof.
     /// @param _publicValues The encoded public values.
-    function verifyIcrProof(
-        bytes calldata _publicValues,
-        bytes calldata _proofBytes
-    ) public view returns (bool) {
-        ISP1Verifier(verifier).verifyProof(
-            icrProgramVKey,
-            _publicValues,
-            _proofBytes
-        );
-        PublicValuesIcr memory publicValues = abi.decode(
-            _publicValues,
-            (PublicValuesIcr)
-        );
+    function verifyIcrProof(bytes calldata _publicValues, bytes calldata _proofBytes) public view returns (bool) {
+        ISP1Verifier(verifier).verifyProof(icrProgramVKey, _publicValues, _proofBytes);
+        PublicValuesIcr memory publicValues = abi.decode(_publicValues, (PublicValuesIcr));
 
         if (publicValues.icr < minIcr) {
             return true;
@@ -82,26 +69,15 @@ contract DummyUpgrade is Initializable, UUPSUpgradeable, OwnableUpgradeable {
     /// @notice The entrypoint for verifying the proof of a Real Time LTV.
     /// @param _proofBytes The encoded proof.
     /// @param _publicValues The encoded public values.
-    function verifyLtvProof(
-        bytes calldata _publicValues,
-        bytes calldata _proofBytes
-    ) public view returns (uint32) {
-        ISP1Verifier(verifier).verifyProof(
-            ltvProgramVKey,
-            _publicValues,
-            _proofBytes
-        );
-        publicValuesLtv memory publicValues = abi.decode(
-            _publicValues,
-            (publicValuesLtv)
-        );
+    function verifyLtvProof(bytes calldata _publicValues, bytes calldata _proofBytes) public view returns (uint32) {
+        ISP1Verifier(verifier).verifyProof(ltvProgramVKey, _publicValues, _proofBytes);
+        publicValuesLtv memory publicValues = abi.decode(_publicValues, (publicValuesLtv));
         return publicValues.real_time_ltv;
     }
 
     /**
      * Only  owner
      */
-
     function changeIcrProgramVKey(bytes32 _icrProgramVKey) public onlyOwner {
         icrProgramVKey = _icrProgramVKey;
     }
@@ -114,11 +90,10 @@ contract DummyUpgrade is Initializable, UUPSUpgradeable, OwnableUpgradeable {
         minIcr = _updatedMcr;
     }
 
-    function _authorizeUpgrade(
-        address newImplementation
-    ) internal virtual override onlyOwner {
+    function _authorizeUpgrade(address newImplementation) internal virtual override onlyOwner {
         // Only the owner can authorize upgrades
     }
+
     function version() public pure returns (uint8) {
         return 1;
     }

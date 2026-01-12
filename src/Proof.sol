@@ -20,11 +20,12 @@ struct PublicValuesBtcHoldings {
     bytes32 org_hash; // SHA256 of org_id
 }
 
-struct PublicValuesDoge{
-    uint64 total_doge; 
+struct PublicValuesDoge {
+    uint64 total_doge;
     bytes32 sender_address_hash;
 }
 // deploy impolemntation contract --
+
 contract Proof is Initializable, UUPSUpgradeable, OwnableUpgradeable {
     /// @notice The address of the SP1 verifier contract.
     /// @dev This can either be a specific SP1Verifier for a specific version, or the
@@ -71,19 +72,9 @@ contract Proof is Initializable, UUPSUpgradeable, OwnableUpgradeable {
     /// @notice The entrypoint for verifying the proof of a ICR.
     /// @param _proofBytes The encoded proof.
     /// @param _publicValues The encoded public values.
-    function verifyIcrProof(
-        bytes calldata _publicValues,
-        bytes calldata _proofBytes
-    ) public view returns (bool) {
-        ISP1Verifier(verifier).verifyProof(
-            icrProgramVKey,
-            _publicValues,
-            _proofBytes
-        );
-        PublicValuesIcr memory publicValues = abi.decode(
-            _publicValues,
-            (PublicValuesIcr)
-        );
+    function verifyIcrProof(bytes calldata _publicValues, bytes calldata _proofBytes) public view returns (bool) {
+        ISP1Verifier(verifier).verifyProof(icrProgramVKey, _publicValues, _proofBytes);
+        PublicValuesIcr memory publicValues = abi.decode(_publicValues, (PublicValuesIcr));
 
         if (publicValues.icr < minIcr) {
             return true;
@@ -92,22 +83,16 @@ contract Proof is Initializable, UUPSUpgradeable, OwnableUpgradeable {
         }
     }
 
-    /// @notice The entrypoint for verifying the proof of a ICR.
+    /// @notice The entrypoint for verifying the BTC proof.
     /// @param _proofBytes The encoded proof.
     /// @param _publicValues The encoded public values.
-    function verifyBtcProof(
-        bytes calldata _publicValues,
-        bytes calldata _proofBytes
-    ) public view returns (bool, uint64) {
-        ISP1Verifier(verifier).verifyProof(
-            btcProofProgramVKey,
-            _publicValues,
-            _proofBytes
-        );
-        PublicValuesBtcHoldings memory publicValues = abi.decode(
-            _publicValues,
-            (PublicValuesBtcHoldings)
-        );
+    function verifyBtcProof(bytes calldata _publicValues, bytes calldata _proofBytes)
+        public
+        view
+        returns (bool, uint64)
+    {
+        ISP1Verifier(verifier).verifyProof(btcProofProgramVKey, _publicValues, _proofBytes);
+        PublicValuesBtcHoldings memory publicValues = abi.decode(_publicValues, (PublicValuesBtcHoldings));
 
         return (true, publicValues.total_btc);
     }
@@ -115,42 +100,21 @@ contract Proof is Initializable, UUPSUpgradeable, OwnableUpgradeable {
     /// @notice The entrypoint for verifying the proof of a Real Time LTV.
     /// @param _proofBytes The encoded proof.
     /// @param _publicValues The encoded public values.
-    function verifyLtvProof(
-        bytes calldata _publicValues,
-        bytes calldata _proofBytes
-    ) public view returns (uint32) {
-        ISP1Verifier(verifier).verifyProof(
-            ltvProgramVKey,
-            _publicValues,
-            _proofBytes
-        );
-        publicValuesLtv memory publicValues = abi.decode(
-            _publicValues,
-            (publicValuesLtv)
-        );
+    function verifyLtvProof(bytes calldata _publicValues, bytes calldata _proofBytes) public view returns (uint32) {
+        ISP1Verifier(verifier).verifyProof(ltvProgramVKey, _publicValues, _proofBytes);
+        publicValuesLtv memory publicValues = abi.decode(_publicValues, (publicValuesLtv));
         return publicValues.real_time_ltv;
     }
 
-    function verifyDogeProof(
-        bytes calldata _publicValues,
-        bytes calldata _proofBytes
-    ) public view returns (uint64) {
-        ISP1Verifier(verifier).verifyProof(
-            dogeProgramVKey,
-            _publicValues,
-            _proofBytes
-        );
-        PublicValuesDoge memory publicValues = abi.decode(
-            _publicValues,
-            (PublicValuesDoge)
-        );
+    function verifyDogeProof(bytes calldata _publicValues, bytes calldata _proofBytes) public view returns (uint64) {
+        ISP1Verifier(verifier).verifyProof(dogeProgramVKey, _publicValues, _proofBytes);
+        PublicValuesDoge memory publicValues = abi.decode(_publicValues, (PublicValuesDoge));
         return publicValues.total_doge;
     }
 
     /**
      * Only  owner
      */
-
     function changeIcrProgramVKey(bytes32 _icrProgramVKey) public onlyOwner {
         icrProgramVKey = _icrProgramVKey;
     }
@@ -163,9 +127,7 @@ contract Proof is Initializable, UUPSUpgradeable, OwnableUpgradeable {
         minIcr = _updatedMcr;
     }
 
-    function _authorizeUpgrade(
-        address newImplementation
-    ) internal virtual override onlyOwner {
+    function _authorizeUpgrade(address newImplementation) internal virtual override onlyOwner {
         // Only the owner can authorize upgrades
     }
 }

@@ -20,9 +20,7 @@ contract UpgradeTest is Test {
     address proxyAddress = 0xBC0eD4871060e61d23193Fd693805696C59Ef6F1;
 
     function setUp() external {
-        holeskyFork = vm.createSelectFork(
-            "https://eth-holesky.g.alchemy.com/v2/29b6W9IbhFqdunO5kwC7nUP507eJAlZI"
-        );
+        holeskyFork = vm.createSelectFork("https://eth-holesky.g.alchemy.com/v2/29b6W9IbhFqdunO5kwC7nUP507eJAlZI");
         vm.startPrank(0x096DD3EBFab85c85309477DDf3A18FC31ecBa33a);
         upgrade();
         vm.stopPrank();
@@ -36,7 +34,7 @@ contract UpgradeTest is Test {
 
         Proof proof = Proof(proxyAddress);
         proof.upgradeToAndCall(address(dummyUpgrade), "");
-        
+
         console.log("Upgrade complete");
         console.log("New implementation address: ", address(dummyUpgrade));
         console.log("Proxy address: ", proxyAddress);
